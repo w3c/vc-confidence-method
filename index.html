@@ -346,11 +346,12 @@
       When the [=holder=] is not the only [=subject=], or when
       relationships among subjects matter, issuers are encouraged to
       model those parties as multiple subjects in the [=verifiable
-      credential=], as
+      credential=], either as separate entries in `credentialSubject`, as
       described in
       <a data-cite="VC-DATA-MODEL-2.0#credential-subject">Credential
-      Subject</a> of [[[VC-DATA-MODEL-2.0]]]. Each subject MAY carry its
-      own `confidenceMethod`. See
+      Subject</a> of [[[VC-DATA-MODEL-2.0]]], or by nesting one subject
+      inside another. Each subject MAY carry its
+      own `confidenceMethod`, wherever it appears. See
       <a href="#multiple-subjects-and-confidence-methods"></a> for
       examples.
     </p>
@@ -609,15 +610,28 @@ method</a>, such as a public key, by
     <section>
       <h3>Multiple Subjects and Confidence Methods</h3>
       <p>
-        A [=verifiable credential=] MAY identify more than one
-        [=subject=] by expressing `credentialSubject` as an array, as
-        described in [[[VC-DATA-MODEL-2.0]]]. Each subject MAY include
-        a `confidenceMethod` that applies only to that subject.
+        A [=verifiable credential=] can identify more than one
+        [=subject=]. Two ways to do so are to express
+        `credentialSubject` as an array, as described in
+        [[[VC-DATA-MODEL-2.0]]], and to nest one subject inside another
+        as the value of a property that relates them, such as `owns`.
+        Both approaches are valid, and an [=issuer=] can choose the one
+        that fits its data.
+      </p>
+      <p>
+        A `confidenceMethod` MAY appear on any node in the graph, that
+        is, in any object in the credential that describes a
+        [=subject=]. It is not limited to the top level of
+        `credentialSubject`, and it applies only to the subject on which
+        it appears.
+      </p>
+      <p>
         An [=issuer=] that needs to express a relationship among the
-        parties SHOULD model each party as a separate [=subject=].
-        Relationship [=claims=] among subjects (for example, that one
-        subject is the owner of another) are ordinary credential claims;
-        they are not expressed through `confidenceMethod`.
+        parties SHOULD model each party as a separate [=subject=], using
+        either approach. Relationship [=claims=] among subjects (for
+        example, that one subject is the owner of another) are ordinary
+        credential claims; they are not expressed through
+        `confidenceMethod`.
       </p>
       <p class="note">
         A confidence method does not convey authorization. Evaluators
@@ -690,13 +704,57 @@ method</a>, such as a public key, by
 }
       </pre>
       <p>
-        In the pet license example, only the owner subject has a
+        In the pet license example above, the pet and its owner are
+        separate entries in `credentialSubject`, and only the owner has a
         confidence method. A [=verifier=] can use that method to
         increase confidence that the presenter is the owner recorded by
         the [=issuer=], and can use the `owns` claim (and local policy)
         to decide whether that owner is authorized to present the pet's
         license. The confidence method alone does not establish that
         authorization.
+      </p>
+
+      <pre class="example nohighlight"
+        title="A nested subject, with a confidence method on both the owner and the pet">
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/examples/v2"
+  ],
+  "type": ["VerifiableCredential", "PetLicenseCredential"],
+  "issuer": "https://example.city/issuers/animal-control",
+  "validFrom": "2026-03-15T00:00:00Z",
+  "credentialSubject": {
+    "id": "did:example:owner-7",
+    "name": "Sam Owner",
+    <span class="highlight">"confidenceMethod": {
+      "type": "Multikey",
+      "publicKeyMultibase": "z6MkiTBz1ymuepAQ4HEHYSF1H8quG5GLVVQR3djdX3mDooWp"
+    }</span>,
+    "owns": {
+      "id": "https://example.city/pets/fido-42",
+      "name": "Fido",
+      "species": "Canis familiaris",
+      "licenseNumber": "A-1042",
+      <span class="highlight">"confidenceMethod": {
+        "type": "BiometricImage",
+        "biometricModality": "face",
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB"
+      }</span>
+    }
+  }
+}
+      </pre>
+      <p>
+        This example expresses the same relationship by nesting the pet
+        under the owner's `owns` property, and adds a confidence method
+        for the pet. A [=verifier=] can use the owner's confidence method
+        to increase confidence that the presenter is the owner recorded
+        by the [=issuer=], and can compare the pet's image with the
+        animal at hand to increase confidence that it is the licensed
+        pet. As in the previous example, whether the owner is authorized
+        to present the pet's license is decided from the `owns` claim and
+        local policy.
       </p>
     </section>
 
