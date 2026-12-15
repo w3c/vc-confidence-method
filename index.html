@@ -330,7 +330,8 @@
 
     <p>
       A confidence method increases confidence about the relationship
-      between a presenter and a [=subject=] identified in a
+      between a party being evaluated, often the presenter, and a
+      [=subject=] identified in a
       [=verifiable credential=] — for example, that the presenter can
       demonstrate proof-of-use of a cryptographic key the [=issuer=]
       bound to that [=subject=], or that they match a biometric the
@@ -856,9 +857,11 @@ method</a>, such as a public key, by
       <p>
         A [=BiometricImage=] enables an [=issuer=] to embed an image
         of a [=subject=] in a [=verifiable credential=], so that
-        a [=verifier=] can compare that image against the person presenting
-        the credential and increase the confidence that the
-        presenter is the [=subject=] that the [=issuer=] made [=claims=] about.
+        a [=verifier=] can compare that image against the individual being
+        evaluated and increase the confidence that the individual is the
+        [=subject=] that the [=issuer=] made [=claims=] about. That
+        individual is often the person presenting the credential, but can
+        be another [=subject=], such as a pet accompanying its owner.
       </p>
 
       <p>
@@ -891,8 +894,8 @@ method</a>, such as a public key, by
       <p>
         A [=verifier=] evaluates a <a>BiometricImage</a> by
         verifying the [=verifiable credential=], decoding the value of
-        `image`, and comparing the decoded image against the person
-        presenting the credential.
+        `image`, and comparing the decoded image against the individual
+        being evaluated.
       </p>
 
       <pre class="example nohighlight"
