@@ -522,7 +522,7 @@ method</a>, such as a public key, by
           each confidence method are determined by the
           specific `confidenceMethod` type definition.
           See <a href="#referencing-external-documents"></a> for how
-          `id` and `type` values can refer to external documents.
+          `id` values can refer to external documents.
         </p>
       </dd>
       <dt><dfn>assuranceLevel</dfn></dt>
@@ -596,19 +596,15 @@ method</a>, such as a public key, by
         <a data-cite="CID#JsonWebKey">JsonWebKey</a>
         expressed by reference, or a
         <a data-cite="CID#dfn-controlled-identifier-document">controlled
-        identifier document</a>. Caching such resources can reduce
-        network requests, but a controlled identifier document is
-        expected to be retrieved at presentation time so that changes
-        to its verification methods are seen; see
-        <a href="#controlled-identifier"></a>.
+        identifier document</a>.
       </p>
       <p>
-        The `type` of a confidence method MAY also be expressed as a
-        URL. As described in
-        <a data-cite="VC-DATA-MODEL-2.0#types">Types</a>
-        of [[[VC-DATA-MODEL-2.0]]], a type URL SHOULD identify a
-        document that describes the type, and clients MAY use HTTP
-        content negotiation when retrieving that document.
+        A [=verifier=] can cache retrieved documents, including
+        controlled identifier documents such as DID documents, for a
+        period determined by its own business rules. Caching reduces
+        network requests, but changes to a controlled identifier
+        document, such as the rotation or revocation of a verification
+        method, are not seen until the cached copy is refreshed.
       </p>
       <p>
         Expressing cryptographic material or controlled identifiers by
@@ -1345,7 +1341,7 @@ credential from the [=issuer=].
           identifiers.
         </li>
         <li>
-          Fetching a dereferenceable `id` or `type` URL at presentation
+          Fetching a dereferenceable `id` URL at presentation
           time can create correlatable network signals. Prefer
           pre-fetching and caching, and consider privacy-preserving
           retrieval mechanisms described in [[[VC-DATA-MODEL-2.0]]],
